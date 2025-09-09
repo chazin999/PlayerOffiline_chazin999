@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Player de Música Galáctico</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  height:100vh;
+  padding:20px;
+  background:#00416D center/cover no-repeat;
+  overflow:hidden;
+  transition: background 0.5s;
+}
+
+.panel{
+  display:flex;
+  flex-direction:column;
+  width:95vw;
+  max-width:1500px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(15px);
+  border-radius:2vw;
+  padding:2vw;
+  padding-bottom:1vw;   /* 🔥 antes era 2vw, agora menor */
+  gap:2vw;
+  box-shadow:0 0 40px rgba(0,0,0,0.4);
+  height: 60vh;         /* 🔥 diminui a altura total (antes ocupava quase 100vh) */
+}
+
+.header{
+  text-align:center;
+  color:white;
+  font-size:8vw;
+  font-weight:700;
+}
+
+.subheader{
+  text-align:center;
+  color:white;
+  font-size:5vw;
+  font-weight:700;
+}
+
+.main-container{
+  display:flex;
+  gap:2vw;
+  height:65vh;   /* 🔥 antes 75vh */
+}
+
+.player{
+  flex:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:2vw;
+  background:rgba(0,0,0,0.3);
+  border-radius:2vw;
+  max-height: 65vh;  /* 🔥 limite na altura do player */
+  overflow:hidden;
+}
+
+.cover{
+  width:40vw;
+  height:40vw;
+  max-width:500px;
+  max-height:500px;
+  border-radius:2vw;
+  margin-bottom:2vw;
+  background:#222 center/cover no-repeat;
+}
+
+.track-info-main{text-align:center;margin-bottom:1.5vw;}
+.track-title-main{font-size:3vw;font-weight:700;color:#1db954;}
+.track-author-main{font-size:2vw;color:#aaa;margin-top:0.5vw;}
+
+.controls{
+  width:100%;
+  max-width:40vw;
+  text-align:center;
+}
+
+.time{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:1vw;
+  font-size:1.5vw;
+  color:#aaa;
+}
+
+input[type=range]{
+  -webkit-appearance:none;
+  width:100%;
+  height:1.2vw;
+  background:linear-gradient(to right, #1db954 0%, #1db954 0%, #333 0%, #333 100%);
+  border-radius:10px;
+  margin-bottom:1.5vw;
+  cursor:pointer;
+}
+
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:2.5vw;
+  height:2.5vw;
+  border-radius:50%;
+  background:#1db954;
+}
+
+input[type=range]::-moz-range-thumb{
+  width:2.5vw;
+  height:2.5vw;
+  border-radius:50%;
+  background:#1db954;
+}
+
+.buttons{
+  display:flex;
+  justify-content:center;
+  gap:2.5vw;
+  margin-bottom:2vw;
+}
+
+button{
+  padding:2vw 4vw;
+  border:none;
+  border-radius:1.2vw;
+  background:#1db954;
+  color:white;
+  font-size:2.5vw;
+  font-weight:700;
+  cursor:pointer;
+  transition:all 0.3s;
+}
+
+button:hover{
+  transform:translateY(-0.5vw);
+}
+
+.upload-btns{
+  margin-top:1vw;
+  display:flex;
+  flex-direction:column;
+  gap:1vw;
+}
+
+.playlist{
+  flex:1;
+  background:rgba(0,0,0,0.3);
+  overflow-y:auto;
+  overflow-x:hidden;
+  border-left:1.5vw solid #333;
+  padding:5vw;
+  max-height:47vh;   /* 🔥 limite na altura da lista */
+  border-radius:1.5vw;
+}
+
+.search-box{
+  margin-bottom:1vw;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:0.5vw;
+}
+
+.search-box input{
+  width:95%;
+  padding:1.5vw;
+  border-radius:10vw;
+  background:#222;
+  color:#fff;
+  border:none;
+  font-size:2vw;
+}
+
+.track{
+  display:flex;
+  align-items:center;
+  margin-bottom:1vw;
+  margin-left:-15%;
+  background:#222;
+  border-radius:1vw;
+  padding:2vw;
+  width:125%;
+  max-width:1000%;
+  cursor:pointer;
+  transition:all 0.3s;
+}
+
+.track img{
+  width:8vw;
+  height:8vw;
+  max-width:100px;
+  max-height:100px;
+  border-radius:1vw;
+  margin-right:1vw;
+  object-fit:cover;
+}
+
+/* Nome da música na lista */
+.track div div:first-child{
+  font-weight: bold;
+  font-size: 1.8vw;
+  color: #fff;
+}
+
+/* Autor da música na lista */
+.track div div:last-child{
+  font-size: 1.3vw;
+  color: #aaa;
+}
+
+.track.active{
+  background:#1db954;
+  color:#000;
+  box-shadow:0 0 1vw #1db954;
+  transform:scale(1.03);
+}
+
+#bottomButtons{
+  position:fixed;
+  bottom:1vw;
+  left:1vw;
+  display:flex;
+  gap:1vw;
+  font-size:2vw;
+}
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="header">Player offline</div>
+  <div class="subheader">@chazin999</div>
+  <div class="main-container">
+    <div class="player">
+      <div class="cover" id="cover"></div>
+      <div class="track-info-main">
+        <div class="track-title-main" id="mainTitle">Nenhuma música</div>
+        <div class="track-author-main" id="mainAuthor">Autor desconhecido</div>
+      </div>
+      <div class="controls">
+        <div class="time">
+          <span id="currentTime">00:00</span>
+          <span id="duration">00:00</span>
+        </div>
+        <input type="range" id="progress" value="0" step="1">
+        <div class="buttons">
+          <button id="prevBtn">⏮</button>
+          <button id="playBtn">▶️</button>
+          <button id="nextBtn">⏭</button>
+        </div>
+        <div class="upload-btns">
+          <input type="file" id="fileInput" multiple accept=".mp3" style="display:none;">
+          <input type="file" id="folderInput" webkitdirectory directory multiple accept=".mp3" style="display:none;">
+          <button id="btnLoadFiles" onclick="document.getElementById('fileInput').click()">📂 Carregar músicas</button>
+          <button id="btnLoadFolder" onclick="document.getElementById('folderInput').click()">🗂 Carregar pasta</button>
+        </div>
+      </div>
+    </div>
+    <div class="playlist">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔎 Procurar música...">
+      </div>
+      <div id="tracksContainer"></div>
+    </div>
+  </div>
+</div>
+<div id="bottomButtons">
+  <button id="bgButton" onclick="document.getElementById('bgInput').click()">🌌 Mudar fundo</button>
+  <button id="reloadBtn">🔄 Recarregar</button>
+  <input type="file" id="bgInput" accept="image/*" style="display:none;">
+</div>
+<audio id="audio"></audio>
+
+<!-- Color Thief -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+<script>
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("playBtn");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+const progress = document.getElementById("progress");
+const cover = document.getElementById("cover");
+const fileInput = document.getElementById("fileInput");
+const folderInput = document.getElementById("folderInput");
+const mainTitle = document.getElementById("mainTitle");
+const mainAuthor = document.getElementById("mainAuthor");
+const tracksContainer = document.getElementById("tracksContainer");
+const searchInput = document.getElementById("searchInput");
+
+// todos os botões
+const allButtons = document.querySelectorAll("button");
+
+let tracks = [];
+let pendingFiles = [];
+let currentTrack = 0;
+let filteredTracks = [];
+
+function getCover(file, cb){
+  jsmediatags.read(file,{
+    onSuccess: tag => {
+      let coverUrl = "https://via.placeholder.com/300.png?text=♪";
+      if(tag.tags.picture){
+        const data = tag.tags.picture.data;
+        let base64String = "";
+        for(let i=0;i<data.length;i++){ base64String+=String.fromCharCode(data[i]); }
+        coverUrl = `data:${tag.tags.picture.format};base64,${btoa(base64String)}`;
+      }
+      const artist = tag.tags.artist || "Autor desconhecido";
+      cb(coverUrl, artist);
+    },
+    onError:()=>cb("https://via.placeholder.com/300.png?text=♪", "Autor desconhecido")
+  });
+}
+
+function renderPlaylist(list){
+  tracksContainer.innerHTML = "";
+  list.forEach(track => {
+    const el = document.createElement("div");
+    el.classList.add("track");
+    el.id = "track-" + track.id;
+    el.innerHTML = `
+      <img src="${track.cover}">
+      <div>
+        <div>${track.name}</div>
+        <div>${track.artist}</div>
+      </div>`;
+    el.onclick = ()=>loadTrackFromFiltered(track.id,true);
+    if(track === tracks[currentTrack]){
+      el.classList.add("active");
+    }
+    tracksContainer.appendChild(el);
+  });
+}
+
+function loadTrackFromFiltered(trackId, auto=false){
+  currentTrack = tracks.findIndex(t => t.id === trackId);
+  loadTrack(currentTrack, auto);
+  renderPlaylist(filteredTracks);
+}
+
+function loadTrack(i, auto=false){
+  currentTrack = i;
+  audio.src = tracks[i].url;
+  mainTitle.innerText = tracks[i].name;
+  mainAuthor.innerText = tracks[i].artist;
+  cover.style.backgroundImage = `url(${tracks[i].cover})`;
+
+  // Extrair cor dominante da capa e aplicar em todos botões
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = tracks[i].cover;
+  img.onload = () => {
+    try {
+      const colorThief = new ColorThief();
+      const color = colorThief.getColor(img);
+      const rgb = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+      allButtons.forEach(btn => {
+        btn.style.background = rgb;
+      });
+    } catch (e) {
+      console.warn("Não deu pra pegar cor da capa", e);
+    }
+  };
+
+  if(auto){ audio.play(); playBtn.innerText = "⏸"; }
+}
+
+fileInput.addEventListener("change", e => handleFiles(e.target.files));
+folderInput.addEventListener("change", e => handleFiles(e.target.files));
+
+function handleFiles(files){
+  Array.from(files).forEach(f => {
+    if(!f.name.toLowerCase().endsWith(".mp3")) return;
+    pendingFiles.push(f);
+  });
+  processPending();
+}
+
+function processPending(){
+  if(pendingFiles.length === 0) return;
+  const f = pendingFiles.shift();
+  getCover(f, (img, artist) => {
+    const obj = {
+      id: Date.now() + Math.random(),
+      name: f.name.replace(".mp3",""),
+      url: URL.createObjectURL(f),
+      cover: img,
+      artist: artist
+    };
+    tracks.push(obj);
+    filteredTracks = tracks.filter(t => {
+      const term = searchInput.value.toLowerCase();
+      return t.name.toLowerCase().includes(term) || t.artist.toLowerCase().includes(term);
+    });
+    renderPlaylist(filteredTracks);
+    if(tracks.length === 1) loadTrack(0,false);
+  });
+  if(pendingFiles.length > 0) setTimeout(processPending, 100);
+}
+
+searchInput.addEventListener("input", () => {
+  const term = searchInput.value.toLowerCase();
+  filteredTracks = tracks.filter(t => 
+    t.name.toLowerCase().includes(term) || t.artist.toLowerCase().includes(term) || t === tracks[currentTrack]
+  );
+  renderPlaylist(filteredTracks);
+});
+
+playBtn.onclick = () => { 
+  if(audio.paused){ audio.play(); playBtn.innerText="⏸"; }
+  else{ audio.pause(); playBtn.innerText="▶️"; }
+};
+nextBtn.onclick = () => {
+  if(tracks.length){ currentTrack=(currentTrack+1)%tracks.length; loadTrack(currentTrack,true); }
+};
+prevBtn.onclick = () => {
+  if(tracks.length){ currentTrack=(currentTrack-1+tracks.length)%tracks.length; loadTrack(currentTrack,true); }
+};
+
+function formatTime(seconds){
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+audio.addEventListener("timeupdate", () => {
+    if(!isNaN(audio.duration)){
+        progress.max = audio.duration;
+        progress.value = audio.currentTime;
+        document.getElementById("currentTime").innerText = formatTime(audio.currentTime);
+        document.getElementById("duration").innerText = formatTime(audio.duration);
+        const percentage = (audio.currentTime/audio.duration)*100;
+        progress.style.background = `linear-gradient(to right, #1db954 ${percentage}%, #333 ${percentage}%)`;
+    }
+});
+
+progress.addEventListener("input", () => { 
+    audio.currentTime = progress.value; 
+    document.getElementById("currentTime").innerText = formatTime(audio.currentTime);
+    const percentage = (audio.currentTime/audio.duration)*100;
+    progress.style.background = `linear-gradient(to right, #1db954 ${percentage}%, #333 ${percentage}%)`;
+});
+
+audio.addEventListener("ended", () => { 
+    if(tracks.length){ 
+        currentTrack=(currentTrack+1)%tracks.length; 
+        loadTrack(currentTrack,true); 
+    } 
+});
+
+const bgInput = document.getElementById("bgInput");
+bgInput.addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(file){
+    const url = URL.createObjectURL(file);
+    document.body.style.background = `url(${url}) center/cover no-repeat`;
+  }
+});
+</script>
+</body>
+</html>

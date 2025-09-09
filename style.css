@@ -1,0 +1,147 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Corpo */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #0d0d0d;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  width: 100%;
+  padding: 12px 20px;
+  background: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+#searchBar {
+  flex: 1;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  background: #2a2a2a;
+  color: #fff;
+  font-size: 14px;
+}
+
+#reloadBtn, #bgBtn {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #00c853, #009624);
+  color: #fff;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+#reloadBtn:hover, #bgBtn:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+/* Player */
+#player {
+  margin: 25px;
+  text-align: center;
+}
+
+#cover {
+  width: 260px;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 5px solid #00c853;
+  margin-bottom: 18px;
+  box-shadow: 0 0 25px rgba(0, 200, 83, 0.4);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.controls {
+  margin-top: 15px;
+}
+
+.controls button {
+  background: #00c853;
+  border: none;
+  padding: 12px 18px;
+  margin: 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.controls button:hover {
+  transform: scale(1.1);
+  background: #00e676;
+}
+
+#progress {
+  width: 80%;
+  margin: 15px auto;
+  cursor: pointer;
+}
+
+/* Lista de músicas */
+#musicList {
+  width: 95%;
+  max-width: 700px;
+  margin: 20px auto;
+  list-style: none;
+  padding: 0;
+}
+
+#musicList li {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #1a1a1a;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+#musicList li:hover {
+  background: #2a2a2a;
+  transform: translateX(5px);
+}
+
+#musicList img {
+  width: 50px;
+  height: 50px;
+  border-radius: 6px;
+  margin-right: 12px;
+}
+
+#musicList span {
+  font-size: 15px;
+  font-weight: 500;
+  color: #e0e0e0;
+}
+
+/* Música em reprodução */
+#musicList li.playing {
+  background: #00c853 !important;
+  color: #000;
+}
